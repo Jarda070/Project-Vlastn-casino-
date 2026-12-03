@@ -488,6 +488,23 @@ h1 span,
 }
 
 @media (max-width: 700px) {
+  .mode-shell {
+    padding: 26px 18px 18px;
+  }
+
+  .mode-shell h2 {
+    font-size: 30px;
+  }
+
+  .mode-option {
+    grid-template-columns: 42px 1fr auto;
+  }
+
+  .mode-icon {
+    width: 42px;
+    height: 42px;
+  }
+
   .site-header,
   .site-footer,
   .hero,
@@ -541,6 +558,113 @@ h1 span,
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.mode-dialog {
+  width: min(560px, calc(100% - 32px));
+  max-width: none;
+  padding: 0;
+  border: 1px solid rgba(201, 250, 84, 0.22);
+  border-radius: 18px;
+  background: #10110f;
+  color: #f7f5ef;
+  box-shadow: 0 24px 100px rgba(0, 0, 0, 0.8);
+}
+
+.mode-dialog::backdrop,
+.slot-dialog::backdrop {
+  background: rgba(5, 6, 4, 0.88);
+  backdrop-filter: blur(8px);
+}
+
+.mode-shell {
+  position: relative;
+  padding: 34px;
+}
+
+.mode-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.mode-shell h2 {
+  margin: 8px 0 10px;
+  font-size: 38px;
+  letter-spacing: -0.05em;
+}
+
+.mode-description {
+  max-width: 430px;
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.mode-options {
+  display: grid;
+  gap: 10px;
+}
+
+.mode-option {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 82px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #181a16;
+  color: #f7f5ef;
+  text-align: left;
+  cursor: pointer;
+  transition: 160ms ease;
+}
+
+.mode-option:hover {
+  border-color: rgba(201, 250, 84, 0.5);
+  transform: translateY(-2px);
+}
+
+.mode-option strong,
+.mode-option small {
+  display: block;
+}
+
+.mode-option strong {
+  margin-bottom: 5px;
+  font-size: 15px;
+}
+
+.mode-option small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.mode-option b {
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.mode-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #15170f;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.money-mode .mode-icon {
+  background: #30332b;
+  color: #c7c9bd;
+  font-size: 12px;
 }
 
 .slot-dialog {
@@ -646,6 +770,7 @@ h1 span,
   overflow: hidden;
   border-radius: 8px;
   background: #0d0e0c;
+  box-shadow: inset 10px 0 18px rgba(0, 0, 0, 0.42), inset -10px 0 18px rgba(0, 0, 0, 0.42);
 }
 
 .symbol {
@@ -676,12 +801,12 @@ h1 span,
 }
 
 .reel.spinning .symbol {
-  animation: reel-blur 120ms linear infinite alternate;
+  animation: reel-blur 90ms linear infinite alternate;
 }
 
 @keyframes reel-blur {
-  from { transform: translateY(-4px); filter: blur(1.5px); }
-  to { transform: translateY(5px); filter: blur(1.5px); }
+  from { transform: translateY(-12px) scaleY(1.04); filter: blur(2.5px); }
+  to { transform: translateY(12px) scaleY(1.04); filter: blur(2.5px); }
 }
 
 .slot-controls {

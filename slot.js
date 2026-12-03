@@ -1,6 +1,10 @@
 const dialog = document.getElementById("slot-dialog");
+const modeDialog = document.getElementById("mode-dialog");
 const openButton = document.getElementById("open-game");
 const closeButton = document.getElementById("close-game");
+const closeModeButton = document.getElementById("close-mode");
+const demoModeButton = document.getElementById("demo-mode");
+const moneyModeButton = document.getElementById("money-mode");
 const reelsElement = document.getElementById("reels");
 const spinButton = document.getElementById("spin-button");
 const creditsElement = document.getElementById("credits");
@@ -21,6 +25,7 @@ let credits = 10000;
 let bet = 50;
 let spinning = false;
 let grid = Array.from({ length: 5 }, () => ["7", "7", "7"]);
+let mode = "demo";
 
 function formatCredits(value) {
   return new Intl.NumberFormat("cs-CZ").format(value);
@@ -184,12 +189,30 @@ async function spin() {
   updateCredits();
   winStatus.textContent = "Točí se...";
 
-  document.querySelectorAll(".reel").forEach((reel) => reel.classList.add("spinning"));
-  await delay(650);
-
   grid = makeGrid();
-  document.querySelectorAll(".reel").forEach((reel) => reel.classList.remove("spinning"));
-  renderGrid();
+  const reels = [...document.querySelectorAll(".reel")];
+  reels.forEach((reel) => reel.classList.add("spinning"));
+
+  for (let reelIndex = 0; reelIndex < reels.length; reelIndex += 1) {
+    await delay(360 + reelIndex * 150);
+    reels[reelIndex].classList.remove("spinning");
+    reels[reelIndex].innerHTML = "";
+
+    grid[reelIndex].forEach((id, rowIndex) => {
+      const info = symbolInfo(id);
+      const cell = document.createElement("div");
+      cell.className = `symbol ${info.className || ""}`;
+      cell.dataset.reel = reelIndex;
+      cell.dataset.row = rowIndex;
+      if (id === "diamond") cell.classList.add("diamond");
+      cell.textContent = info.glyph;
+      reels[reelIndex].appendChild(cell);
+    });
+
+    reelIndex === reels.length - 1
+      ? winStatus.textContent = "Kontrola výhry..."
+      : winStatus.textContent = `Válec ${reelIndex + 1} zastaven`;
+  }
 
   if (hasDiamonds()) await respin();
 
@@ -207,12 +230,36 @@ async function spin() {
   setSpinning(false);
 }
 
-openButton.addEventListener("click", () => {
+openButton.addEventListener("click", () => modeDialog.showModal());
+
+closeModeButton.addEventListener("click", () => modeDialog.close());
+
+demoModeButton.addEventListener("click", () => {
+  mode = "demo";
+  modeDialog.close();
   dialog.showModal();
+  dialog.querySelector(".slot-kicker").textContent = "MAXIWIN DEMO";
+  spinButton.disabled = false;
+  betButtons.forEach((button) => { button.disabled = false; });
+  spinButton.innerHTML = 'ZATOČIT <span>↻</span>';
   if (!reelsElement.children.length) {
     grid = makeGrid();
     renderGrid();
   }
+});
+
+moneyModeButton.addEventListener("click", () => {
+  winStatus.textContent = "Reálná hra bude dostupná po připojení licencovaného provozovatele";
+  modeDialog.close();
+  dialog.showModal();
+  mode = "demo";
+  dialog.querySelector(".slot-kicker").textContent = "MAXIWIN · REÁLNÁ HRA — NEDOSTUPNÉ";
+  if (!reelsElement.children.length) {
+    grid = makeGrid();
+    renderGrid();
+  }
+  setSpinning(true);
+  spinButton.textContent = "18+";
 });
 
 closeButton.addEventListener("click", () => dialog.close());
