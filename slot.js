@@ -7,24 +7,32 @@ const demoModeButton = document.getElementById("demo-mode");
 const moneyModeButton = document.getElementById("money-mode");
 const reelsElement = document.getElementById("reels");
 const spinButton = document.getElementById("spin-button");
+const respinButton = document.getElementById("respin-button");
 const creditsElement = document.getElementById("credits");
+const betValueElement = document.getElementById("bet-value");
+const lastWinElement = document.getElementById("last-win");
 const winStatus = document.getElementById("win-status");
-const betButtons = [...document.querySelectorAll("[data-bet]")];
+const betDownButton = document.getElementById("bet-down");
+const betUpButton = document.getElementById("bet-up");
+const maxBetButton = document.getElementById("max-bet");
 
 const symbols = [
   { id: "cherry", glyph: "🍒", className: "", payout: [0, 0, 1, 3, 8] },
   { id: "lemon", glyph: "🍋", className: "", payout: [0, 0, 1, 3, 8] },
   { id: "orange", glyph: "🍊", className: "", payout: [0, 0, 2, 4, 10] },
-  { id: "plum", glyph: "●", className: "plum", payout: [0, 0, 2, 5, 12] },
+  { id: "plum", glyph: "🍑", className: "", payout: [0, 0, 2, 5, 12] },
   { id: "grape", glyph: "🍇", className: "", payout: [0, 0, 3, 6, 15] },
+  { id: "bell", glyph: "🔔", className: "", payout: [0, 0, 4, 8, 20] },
   { id: "seven", glyph: "7", className: "", payout: [0, 0, 5, 12, 30] },
-  { id: "diamond", glyph: "♦", className: "diamond", payout: [0, 0, 8, 20, 50] }
+  { id: "diamond", glyph: "💎", className: "diamond", payout: [0, 0, 8, 20, 50] }
 ];
 
 let credits = 10000;
 let bet = 50;
+const betValues = [10, 20, 50, 100, 200, 500];
 let spinning = false;
-let grid = Array.from({ length: 5 }, () => ["7", "7", "7"]);
+let pendingRespin = false;
+let grid = Array.from({ length: 4 }, () => ["seven", "seven", "seven"]);
 let mode = "demo";
 
 function formatCredits(value) {
@@ -36,8 +44,8 @@ function randomSymbol() {
     "cherry", "cherry", "cherry",
     "lemon", "lemon", "lemon",
     "orange", "orange",
-    "plum", "plum",
-    "grape", "grape",
+    "plum", "plum", "grape", "grape",
+    "bell", "bell",
     "seven",
     "diamond"
   ];
@@ -45,7 +53,7 @@ function randomSymbol() {
 }
 
 function makeGrid() {
-  return Array.from({ length: 5 }, () =>
+  return Array.from({ length: 4 }, () =>
     Array.from({ length: 3 }, randomSymbol)
   );
 }
@@ -63,20 +71,42 @@ function renderGrid(winnerCells = []) {
     reel.dataset.reel = reelIndex;
 
     column.forEach((id, rowIndex) => {
-      const info = symbolInfo(id);
-      const cell = document.createElement("div");
-      cell.className = `symbol ${info.className || ""}`;
-      cell.dataset.reel = reelIndex;
-      cell.dataset.row = rowIndex;
-      if (winnerCells.some(([r, c]) => r === reelIndex && c === rowIndex)) {
-        cell.classList.add("winner");
-      }
-      if (id === "diamond") cell.classList.add("diamond");
-      cell.textContent = info.glyph;
-      reel.appendChild(cell);
+      reel.appendChild(createSymbolCell(id, reelIndex, rowIndex, winnerCells));
     });
 
     reelsElement.appendChild(reel);
+  });
+}
+
+function createSymbolCell(id, reelIndex, rowIndex, winnerCells = []) {
+  const info = symbolInfo(id);
+  const cell = document.createElement("div");
+  cell.className = `symbol ${info.className || ""}`;
+  cell.dataset.reel = reelIndex;
+  cell.dataset.row = rowIndex;
+  if (winnerCells.some(([reel, row]) => reel === reelIndex && row === rowIndex)) {
+    cell.classList.add("winner");
+  }
+  cell.textContent = info.glyph;
+  return cell;
+}
+
+function startReel(reel) {
+  const strip = document.createElement("div");
+  strip.className = "reel-strip";
+  const symbolsInStrip = Array.from({ length: 16 }, randomSymbol);
+  [...symbolsInStrip, ...symbolsInStrip].forEach((id) => {
+    strip.appendChild(createSymbolCell(id, Number(reel.dataset.reel), 0));
+  });
+  reel.replaceChildren(strip);
+  reel.classList.add("spinning");
+}
+
+function stopReel(reel, column, reelIndex) {
+  reel.classList.remove("spinning");
+  reel.replaceChildren();
+  column.forEach((id, rowIndex) => {
+    reel.appendChild(createSymbolCell(id, reelIndex, rowIndex));
   });
 }
 
@@ -89,7 +119,7 @@ function calculateWin() {
     let ways = 1;
     const winningCells = [];
 
-    for (let reel = 0; reel < 5; reel += 1) {
+    for (let reel = 0; reel < 4; reel += 1) {
       const matchingRows = [];
 
       grid[reel].forEach((id, row) => {
@@ -136,15 +166,27 @@ function calculateWin() {
 }
 
 function updateCredits() {
-  creditsElement.textContent = formatCredits(credits);
+  creditsElement.textContent = formatAmount(credits);
+}
+
+function formatAmount(value) {
+  return new Intl.NumberFormat("cs-CZ", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(value);
+}
+
+function updateBet() {
+  betValueElement.textContent = formatAmount(bet);
 }
 
 function setSpinning(value) {
   spinning = value;
-  spinButton.disabled = value;
-  betButtons.forEach((button) => {
-    button.disabled = value;
-  });
+  spinButton.disabled = value || pendingRespin;
+  respinButton.disabled = value || !pendingRespin;
+  betDownButton.disabled = value;
+  betUpButton.disabled = value;
+  maxBetButton.disabled = value;
 }
 
 function hasDiamonds() {
@@ -156,29 +198,33 @@ async function delay(milliseconds) {
 }
 
 async function respin() {
+  if (spinning || !pendingRespin) return;
   const heldColumns = grid.map((column) => column.includes("diamond"));
-
   if (!heldColumns.some((held) => held)) return;
 
-  winStatus.textContent = "RESPIN DIAMOND — diamanty jsou drženy";
-  document.querySelectorAll(".reel").forEach((reel, reelIndex) => {
-    if (!heldColumns[reelIndex]) reel.classList.add("spinning");
+  setSpinning(true);
+  pendingRespin = false;
+  winStatus.textContent = "RESPIN DIAMOND — diamanty zůstávají";
+  const reels = [...reelsElement.children];
+  grid = grid.map((column, reelIndex) =>
+    heldColumns[reelIndex] ? column : Array.from({ length: 3 }, randomSymbol)
+  );
+
+  reels.forEach((reel, reelIndex) => {
+    if (!heldColumns[reelIndex]) startReel(reel);
   });
 
-  await delay(900);
+  for (let reelIndex = 0; reelIndex < reels.length; reelIndex += 1) {
+    if (heldColumns[reelIndex]) continue;
+    await delay(400 + reelIndex * 170);
+    stopReel(reels[reelIndex], grid[reelIndex], reelIndex);
+  }
 
-  grid = grid.map((column, reelIndex) => {
-    if (heldColumns[reelIndex]) return column;
-    return Array.from({ length: 3 }, randomSymbol);
-  });
-
-  document.querySelectorAll(".reel").forEach((reel) => reel.classList.remove("spinning"));
-  renderGrid();
-  await delay(180);
+  finishSpin();
 }
 
 async function spin() {
-  if (spinning) return;
+  if (spinning || pendingRespin) return;
   if (credits < bet) {
     winStatus.textContent = "Nedostatek kreditů";
     return;
@@ -187,46 +233,47 @@ async function spin() {
   setSpinning(true);
   credits -= bet;
   updateCredits();
+  lastWinElement.textContent = formatAmount(0);
   winStatus.textContent = "Točí se...";
 
   grid = makeGrid();
   const reels = [...document.querySelectorAll(".reel")];
-  reels.forEach((reel) => reel.classList.add("spinning"));
+  reels.forEach(startReel);
 
   for (let reelIndex = 0; reelIndex < reels.length; reelIndex += 1) {
-    await delay(360 + reelIndex * 150);
-    reels[reelIndex].classList.remove("spinning");
-    reels[reelIndex].innerHTML = "";
-
-    grid[reelIndex].forEach((id, rowIndex) => {
-      const info = symbolInfo(id);
-      const cell = document.createElement("div");
-      cell.className = `symbol ${info.className || ""}`;
-      cell.dataset.reel = reelIndex;
-      cell.dataset.row = rowIndex;
-      if (id === "diamond") cell.classList.add("diamond");
-      cell.textContent = info.glyph;
-      reels[reelIndex].appendChild(cell);
-    });
+    await delay(500 + reelIndex * 240);
+    stopReel(reels[reelIndex], grid[reelIndex], reelIndex);
 
     reelIndex === reels.length - 1
-      ? winStatus.textContent = "Kontrola výhry..."
-      : winStatus.textContent = `Válec ${reelIndex + 1} zastaven`;
+      ? winStatus.textContent = "Zastaveno — kontrola výhry"
+      : winStatus.textContent = `Válec ${reelIndex + 1} se zastavil`;
   }
 
-  if (hasDiamonds()) await respin();
+  if (hasDiamonds()) {
+    pendingRespin = true;
+    winStatus.textContent = "Diamant! Spusť Respin";
+    setSpinning(false);
+    return;
+  }
 
+  finishSpin();
+}
+
+function finishSpin() {
   const result = calculateWin();
   if (result.amount > 0) {
     credits += result.amount;
     updateCredits();
     renderGrid(result.cells);
+    lastWinElement.textContent = formatAmount(result.amount);
     const label = result.symbol.id === "diamond" ? "RESPIN DIAMOND" : result.symbol.glyph;
     winStatus.textContent = `Výhra ${formatCredits(result.amount)} kreditů · ${label}`;
   } else {
+    lastWinElement.textContent = formatAmount(0);
     winStatus.textContent = "Zkus to znovu";
   }
 
+  pendingRespin = false;
   setSpinning(false);
 }
 
@@ -240,8 +287,7 @@ demoModeButton.addEventListener("click", () => {
   dialog.showModal();
   dialog.querySelector(".slot-kicker").textContent = "MAXIWIN DEMO";
   spinButton.disabled = false;
-  betButtons.forEach((button) => { button.disabled = false; });
-  spinButton.innerHTML = 'ZATOČIT <span>↻</span>';
+  spinButton.innerHTML = '<span aria-hidden="true">↻</span>';
   if (!reelsElement.children.length) {
     grid = makeGrid();
     renderGrid();
@@ -259,7 +305,7 @@ moneyModeButton.addEventListener("click", () => {
     renderGrid();
   }
   setSpinning(true);
-  spinButton.textContent = "18+";
+  spinButton.innerHTML = '<span aria-hidden="true">18+</span>';
 });
 
 closeButton.addEventListener("click", () => dialog.close());
@@ -268,15 +314,23 @@ dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
 });
 
-betButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    bet = Number(button.dataset.bet);
-    betButtons.forEach((item) => item.classList.remove("active"));
-    button.classList.add("active");
-  });
+function changeBet(direction) {
+  const index = betValues.indexOf(bet);
+  bet = betValues[Math.min(betValues.length - 1, Math.max(0, index + direction))];
+  updateBet();
+}
+
+betDownButton.addEventListener("click", () => changeBet(-1));
+betUpButton.addEventListener("click", () => changeBet(1));
+maxBetButton.addEventListener("click", () => {
+  bet = betValues[betValues.length - 1];
+  updateBet();
 });
 
 spinButton.addEventListener("click", spin);
+respinButton.addEventListener("click", respin);
+updateCredits();
+updateBet();
 
 document.addEventListener("keydown", (event) => {
   if (dialog.open && event.code === "Space" && !event.repeat) {

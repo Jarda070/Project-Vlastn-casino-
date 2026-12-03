@@ -105,42 +105,52 @@
     <dialog class="slot-dialog" id="slot-dialog" aria-label="Respin Diamond 81">
       <div class="slot-shell">
         <header class="slot-header">
-          <div>
-            <p class="slot-kicker">MAXIWIN DEMO</p>
-            <h2>Respin <span>Diamond</span> 81</h2>
+          <div class="slot-title">
+            <p class="slot-kicker">MAXIWIN · DEMO</p>
+            <h2>RESPIN <span>DIAMOND 81</span></h2>
           </div>
           <button class="close-button" id="close-game" type="button" aria-label="Zavřít automat">×</button>
         </header>
 
         <div class="slot-status" aria-live="polite">
-          <span id="win-status">Vyber sázku a zatoč</span>
-          <span>81 ZPŮSOBŮ VýHER</span>
+          <span id="win-status">Vloženo 10 000 demo kreditů</span>
+          <span class="ways-label">81 WAYS</span>
         </div>
 
-        <div class="slot-machine">
-          <div class="reels" id="reels" aria-label="Hrací válce"></div>
-        </div>
-
-        <div class="slot-controls">
-          <div class="credit-panel">
-            <span>KREDITY</span>
-            <strong id="credits">10 000</strong>
+        <div class="machine-frame">
+          <div class="ways-side" aria-hidden="true">81<br><span>W<br>A<br>Y<br>S</span></div>
+          <div class="slot-machine">
+            <div class="reels" id="reels" aria-label="Hrací válce"></div>
           </div>
-          <div class="bet-panel">
+          <div class="ways-side" aria-hidden="true">81<br><span>W<br>A<br>Y<br>S</span></div>
+        </div>
+
+        <footer class="slot-controls">
+          <div class="demo-badge"><span></span> DEMO</div>
+          <div class="control-panel credit-panel">
+            <span>KREDIT (DEMO)</span>
+            <strong id="credits">10 000,00</strong>
+          </div>
+          <div class="control-panel bet-panel">
             <span>SÁZKA</span>
-            <div class="bet-options" id="bet-options" aria-label="Výběr sázky">
-              <button type="button" data-bet="10">10</button>
-              <button type="button" data-bet="20">20</button>
-              <button type="button" data-bet="50" class="active">50</button>
-              <button type="button" data-bet="100">100</button>
-              <button type="button" data-bet="200">200</button>
-              <button type="button" data-bet="500">500</button>
+            <div class="bet-adjust">
+              <button id="bet-down" type="button" aria-label="Snížit sázku">−</button>
+              <strong id="bet-value">50,00</strong>
+              <button id="bet-up" type="button" aria-label="Zvýšit sázku">+</button>
             </div>
           </div>
-          <button class="spin-button" id="spin-button" type="button">
-            ZATOČIT <span>↻</span>
+          <div class="control-panel win-panel">
+            <span>VÝHRA</span>
+            <strong id="last-win">0,00</strong>
+          </div>
+          <button class="max-bet-button" id="max-bet" type="button">MAX<br>SÁZKA</button>
+          <button class="spin-button" id="spin-button" type="button" aria-label="Roztočit válce">
+            <span aria-hidden="true">↻</span>
           </button>
-        </div>
+          <button class="respin-button" id="respin-button" type="button" aria-label="Spustit Respin" disabled>
+            <span aria-hidden="true">⟳</span>
+          </button>
+        </footer>
       </div>
     </dialog>
 
