@@ -87,19 +87,39 @@ function createSymbolCell(id, reelIndex, rowIndex, winnerCells = []) {
   if (winnerCells.some(([reel, row]) => reel === reelIndex && row === rowIndex)) {
     cell.classList.add("winner");
   }
-  cell.textContent = info.glyph;
+
+  const graphic = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  graphic.classList.add("symbol-art");
+  graphic.setAttribute("viewBox", "0 0 100 100");
+  graphic.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", `slot-symbols.svg#${id}`);
+  use.setAttribute("width", "100");
+  use.setAttribute("height", "100");
+  graphic.appendChild(use);
+  cell.appendChild(graphic);
   return cell;
 }
 
-function startReel(reel) {
+function startReel(reel, startingColumn, targetColumn, duration) {
   const strip = document.createElement("div");
   strip.className = "reel-strip";
-  const symbolsInStrip = Array.from({ length: 16 }, randomSymbol);
-  [...symbolsInStrip, ...symbolsInStrip].forEach((id) => {
+  const middleSymbols = Array.from({ length: 24 }, randomSymbol);
+  const symbolsInStrip = [...startingColumn, ...middleSymbols, ...targetColumn];
+  const targetOffset = startingColumn.length + middleSymbols.length;
+  const rowHeight = reel.clientHeight / 3 || 100;
+  strip.style.setProperty("--symbol-count", symbolsInStrip.length);
+  strip.style.setProperty("--spin-duration", `${duration}ms`);
+  strip.style.height = `${symbolsInStrip.length / 3 * 100}%`;
+  strip.style.transform = "translateY(0)";
+  symbolsInStrip.forEach((id) => {
     strip.appendChild(createSymbolCell(id, Number(reel.dataset.reel), 0));
   });
   reel.replaceChildren(strip);
   reel.classList.add("spinning");
+  requestAnimationFrame(() => {
+    strip.style.transform = `translateY(-${targetOffset * rowHeight}px)`;
+  });
 }
 
 function stopReel(reel, column, reelIndex) {
@@ -206,19 +226,23 @@ async function respin() {
   pendingRespin = false;
   winStatus.textContent = "RESPIN DIAMOND — diamanty zůstávají";
   const reels = [...reelsElement.children];
+  const startingGrid = grid.map((column) => [...column]);
   grid = grid.map((column, reelIndex) =>
     heldColumns[reelIndex] ? column : Array.from({ length: 3 }, randomSymbol)
   );
 
   reels.forEach((reel, reelIndex) => {
-    if (!heldColumns[reelIndex]) startReel(reel);
+    if (!heldColumns[reelIndex]) {
+      startReel(reel, startingGrid[reelIndex], grid[reelIndex], 1750 + reelIndex * 220);
+    }
   });
 
-  for (let reelIndex = 0; reelIndex < reels.length; reelIndex += 1) {
-    if (heldColumns[reelIndex]) continue;
-    await delay(400 + reelIndex * 170);
-    stopReel(reels[reelIndex], grid[reelIndex], reelIndex);
-  }
+  await Promise.all(reels.map(async (reel, reelIndex) => {
+    if (heldColumns[reelIndex]) return;
+    await delay(1750 + reelIndex * 220);
+    stopReel(reel, grid[reelIndex], reelIndex);
+    winStatus.textContent = `Respin — válec ${reelIndex + 1} zastaven`;
+  }));
 
   finishSpin();
 }
@@ -236,18 +260,19 @@ async function spin() {
   lastWinElement.textContent = formatAmount(0);
   winStatus.textContent = "Točí se...";
 
-  grid = makeGrid();
   const reels = [...document.querySelectorAll(".reel")];
-  reels.forEach(startReel);
+  const startingGrid = grid.map((column) => [...column]);
+  grid = makeGrid();
+  const durations = reels.map((_, reelIndex) => 1900 + reelIndex * 260);
+  reels.forEach((reel, reelIndex) => {
+    startReel(reel, startingGrid[reelIndex], grid[reelIndex], durations[reelIndex]);
+  });
 
-  for (let reelIndex = 0; reelIndex < reels.length; reelIndex += 1) {
-    await delay(500 + reelIndex * 240);
+  await Promise.all(reels.map(async (reel, reelIndex) => {
+    await delay(durations[reelIndex]);
     stopReel(reels[reelIndex], grid[reelIndex], reelIndex);
-
-    reelIndex === reels.length - 1
-      ? winStatus.textContent = "Zastaveno — kontrola výhry"
-      : winStatus.textContent = `Válec ${reelIndex + 1} se zastavil`;
-  }
+    winStatus.textContent = `Válec ${reelIndex + 1} zastaven`;
+  }));
 
   if (hasDiamonds()) {
     pendingRespin = true;

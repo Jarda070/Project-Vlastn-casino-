@@ -1347,3 +1347,42 @@ h1 span,
     font-size: 36px;
   }
 }
+
+.reel {
+  position: relative;
+}
+
+.reel-strip {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  width: 100%;
+  grid-template-rows: repeat(var(--symbol-count), minmax(0, 1fr));
+  flex-direction: initial;
+  animation: none;
+  transition: transform var(--spin-duration, 2s) cubic-bezier(0.12, 0.72, 0.15, 1);
+  will-change: transform;
+}
+
+.reel-strip .symbol {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  flex: initial;
+}
+
+.symbol-art {
+  display: block;
+  width: 86%;
+  height: 86%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.48));
+}
+
+.symbol.diamond .symbol-art {
+  filter: drop-shadow(0 0 12px rgba(89, 234, 255, 0.7));
+}
+
+.reel.spinning .reel-strip {
+  filter: blur(1px);
+}
