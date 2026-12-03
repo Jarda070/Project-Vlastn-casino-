@@ -54,26 +54,68 @@
         <div class="game-grid">
           <article class="game-card">
             <div class="game-art" aria-hidden="true">
-              <span class="game-symbol symbol-left">7</span>
-              <span class="game-symbol symbol-center">★</span>
+              <span class="game-symbol symbol-left">🍒</span>
+              <span class="game-symbol symbol-center">💎</span>
               <span class="game-symbol symbol-right">7</span>
               <span class="game-glow"></span>
-              <span class="coming-soon">PŘIPRAVUJEME</span>
+              <span class="coming-soon">DEMO</span>
             </div>
             <div class="game-info">
               <div>
-                <p class="game-category">AUTOMAT <span>·</span> 01</p>
-                <h3>První automat</h3>
+                <p class="game-category">AUTOMAT <span>·</span> 81 LINIÍ</p>
+                <h3>Respin Diamond 81</h3>
               </div>
-              <button class="play-button" type="button" disabled aria-describedby="game-status">
-                Brzy <span aria-hidden="true">↗</span>
+              <button class="play-button" id="open-game" type="button" aria-describedby="game-status">
+                Hrát <span aria-hidden="true">↗</span>
               </button>
             </div>
-            <p class="game-status" id="game-status">Hru přidáme, jakmile bude připravená.</p>
+            <p class="game-status" id="game-status">Demo režim · 10 000 kreditů</p>
           </article>
         </div>
       </section>
     </main>
+
+    <dialog class="slot-dialog" id="slot-dialog" aria-label="Respin Diamond 81">
+      <div class="slot-shell">
+        <header class="slot-header">
+          <div>
+            <p class="slot-kicker">MAXIWIN DEMO</p>
+            <h2>Respin <span>Diamond</span> 81</h2>
+          </div>
+          <button class="close-button" id="close-game" type="button" aria-label="Zavřít automat">×</button>
+        </header>
+
+        <div class="slot-status" aria-live="polite">
+          <span id="win-status">Vyber sázku a zatoč</span>
+          <span>81 ZPŮSOBŮ VýHER</span>
+        </div>
+
+        <div class="slot-machine">
+          <div class="reels" id="reels" aria-label="Hrací válce"></div>
+        </div>
+
+        <div class="slot-controls">
+          <div class="credit-panel">
+            <span>KREDITY</span>
+            <strong id="credits">10 000</strong>
+          </div>
+          <div class="bet-panel">
+            <span>SÁZKA</span>
+            <div class="bet-options" id="bet-options" aria-label="Výběr sázky">
+              <button type="button" data-bet="10">10</button>
+              <button type="button" data-bet="20">20</button>
+              <button type="button" data-bet="50" class="active">50</button>
+              <button type="button" data-bet="100">100</button>
+              <button type="button" data-bet="200">200</button>
+              <button type="button" data-bet="500">500</button>
+            </div>
+          </div>
+          <button class="spin-button" id="spin-button" type="button">
+            ZATOČIT <span>↻</span>
+          </button>
+        </div>
+      </div>
+    </dialog>
 
     <footer class="site-footer">
       <a class="brand footer-brand" href="#" aria-label="Maxiwin – úvodní stránka">
@@ -82,5 +124,6 @@
       </a>
       <p>Maxiwin <span>·</span> Herní projekt. Další automaty už se chystají.</p>
     </footer>
+    <script src="slot.js"></script>
   </body>
 </html>
